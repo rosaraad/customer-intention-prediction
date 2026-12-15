@@ -27,11 +27,12 @@ def load_model():
     return joblib.load(MODEL_PATH)
 
 
-st.title("پیش‌ بینی احتمال خرید مشتریان")
-
-st.caption(
-    "با وارد کردن اطلاعات یک جلسه بازدید از فروشگاه اینترنتی، "
-    "احتمال خرید مشتری را پیش‌بینی کنید."
+st.markdown(
+    """<div class="hero"><div class="hero-inner">
+<h1>پیش‌بینی احتمال خرید مشتریان</h1>
+<p>اطلاعات یک جلسه بازدید از فروشگاه اینترنتی را وارد کنید تا ببینید این بازدیدکننده چقدر احتمال دارد خرید کند.</p>
+</div></div>""",
+    unsafe_allow_html=True
 )
 
 if not MODEL_PATH.exists():
@@ -210,7 +211,7 @@ with st.form("prediction_form"):
 
 
     submitted = st.form_submit_button(
-        "🔍 پیش‌بینی احتمال خرید",
+        "پیش‌بینی احتمال خرید",
         use_container_width=True
     )
 
@@ -240,28 +241,32 @@ if submitted:
         prediction = model.predict(input_data)[0]
         probability = model.predict_proba(input_data)[0][1]
 
-        st.divider()
-        st.subheader("📊 نتیجه پیش‌بینی")
+        pct = float(probability) * 100
 
-        result_col, probability_col = st.columns(2)
+        if prediction == 1:
+            tone = "pos"
+            badge = "احتمال خرید بالا"
+            headline = "این بازدیدکننده احتمالاً خرید می‌کند"
+            detail = "الگوی رفتاری این جلسه شبیه جلسه‌هایی است که به خرید ختم شده‌اند."
+        else:
+            tone = "neg"
+            badge = "احتمال خرید پایین"
+            headline = "احتمال خرید این بازدیدکننده پایین است"
+            detail = "الگوی رفتاری این جلسه کمتر شبیه جلسه‌هایی است که به خرید ختم شده‌اند."
 
-        with result_col:
-            if prediction == 1:
-                st.success("احتمال خرید مشتری وجود دارد!")
-            else:
-                st.warning("احتمال خرید مشتری پایین پیش‌بینی شده است.")
-
-        with probability_col:
-            st.metric(
-                "احتمال پیش‌بینی‌شده خرید",
-                f"{probability:.2%}"
-            )
-
-        st.progress(float(probability))
-
-        st.caption(
-            "این نتیجه بر اساس مدل یادگیری ماشین محاسبه شده "
-            "و تضمینی برای رفتار واقعی مشتری نیست."
+        st.markdown(
+            f"""<div class="result {tone}">
+<div class="ring" style="--p:{pct:.1f}"><div class="ring-inner">
+<span class="ring-num">{pct:.1f}%</span>
+<span class="ring-cap">احتمال خرید</span>
+</div></div>
+<div class="result-body">
+<span class="verdict">{badge}</span>
+<h2>{headline}</h2>
+<p>{detail}</p>
+</div>
+</div>""",
+            unsafe_allow_html=True
         )
 
     except Exception as e:
