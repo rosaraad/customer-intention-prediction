@@ -18,10 +18,6 @@ notebooks/mlruns/
 mlflow.db
 mlflow.db-journal
 
-# Model Artifacts
-*.joblib
-*.pkl
-
 # IDE
 .vscode/
 .idea/
