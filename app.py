@@ -4,22 +4,21 @@ import streamlit as st
 from pathlib import Path
 
 st.set_page_config(
-    page_title="پیش‌بینی خرید مشتریان",
+    page_title="پیش‌ بینی خرید مشتریان",
     layout="wide"
 )
 
+BASE_DIR = Path(__file__).resolve().parent
+CSS_PATH = BASE_DIR / "static" / "style.css"
+MODEL_PATH = BASE_DIR / "models" / "best_model.joblib"
 
-CSS_PATH = Path("static/style.css")
-
-with open(CSS_PATH, encoding="utf-8") as file:
-    css = file.read()
-
-st.markdown(
-    f"<style>{css}</style>",
-    unsafe_allow_html=True
-)
-
-MODEL_PATH = Path("models/best_model.joblib")
+try:
+    with open(CSS_PATH, encoding="utf-8") as file:
+        css = file.read()
+    st.markdown(f"<style>{css}</style>", unsafe_allow_html=True)
+except FileNotFoundError:
+    st.error("فایل استایل پیدا نشد.")
+    st.stop()
 
 
 @st.cache_resource
@@ -48,11 +47,13 @@ except Exception as e:
     st.error(f"خطا در بارگذاری مدل: {e}")
     st.stop()
 
+
 with st.form("prediction_form"):
 
     col1, col2, col3 = st.columns(
         [1, 1, 1],
-        gap="large"
+        gap="large",
+        vertical_alignment="top"
     )
 
     with col1:
@@ -151,13 +152,15 @@ with st.form("prediction_form"):
                 "Oct": "اکتبر",
                 "Nov": "نوامبر",
                 "Dec": "دسامبر"
-            }[x]
+            }[x],
+            key="month_select"
         )
 
         weekend = st.selectbox(
             "آیا بازدید در روز آخر هفته بوده است؟",
             [False, True],
-            format_func=lambda x: "بله" if x else "خیر"
+            format_func=lambda x: "بله" if x else "خیر",
+            key="weekend_select"
         )
 
     with col3:
@@ -203,17 +206,18 @@ with st.form("prediction_form"):
                 "Other"
             ],
             format_func=lambda x: {
-                "Returning_Visitor": "مشتری بازگشتی",
-                "New_Visitor": "بازدیدکننده جدید",
+                "Returning_Visitor": "مشتری سابق",
+                "New_Visitor": "مشتری جدید",
                 "Other": "سایر"
-            }[x]
+            }[x],
+            key="visitor_type_select"
         )
-
 
     submitted = st.form_submit_button(
         "پیش‌بینی احتمال خرید",
         use_container_width=True
     )
+
 
 if submitted:
 
@@ -271,3 +275,5 @@ if submitted:
 
     except Exception as e:
         st.error(f"در انجام پیش‌بینی خطایی رخ داد: {e}")
+
+
